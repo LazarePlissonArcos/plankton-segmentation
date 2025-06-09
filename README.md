@@ -1,12 +1,36 @@
-# Kaggle - Segmenting living organisms
+# Semantic Segmentation of Living Organisms
 
 ## About
+This repository contains the solution we built during our 3rd-year Deep Learning course at **CentraleSupélec** (graded **20 / 20**).
 
-This project was developed as part of a [Kaggle challenge](https://www.kaggle.com/competitions/3md4040-2025-challenge) for the 3rd-year Deep Learning course. The objective is to perform pixel-level detection of living organisms—specifically plankton—in large grayscale images of approximately 22,000 x 14,000 resolution. The challenge involves designing a robust deep learning solution capable of accurately identifying plankton at this fine granularity, making it a complex problem at the intersection of computer vision and scientific research. The project not only tackles the technical challenges of high-resolution image processing but also contributes to advancing knowledge in biological imaging and automated plankton detection.
+It was developed for a [Kaggle challenge](https://www.kaggle.com/competitions/3md4040-2025-challenge).  
+The goal is pixel-level detection of plankton in ultra-high-resolution grayscale micrographs (~22 000 × 14 000 px).
+
+### Training setup & model search
+Most of our fine-tuning was done using models from [**Segmentation-Models-PyTorch**](https://smp.readthedocs.io/en/latest/models.html).
+
+I trained both CNN and Vision Transformers models. 
+After extensive hyper-parameter sweeps here are some of the best performing models:
+
+- **Unet++ · EfficientNet-B4 encoder** (main model)
+- **Unet · RegNetY-32GF encoder**
+- **SegFormer · MiT-B2 backbone**
+- **Swin-UNet · Swin-T backbone**
+
+All experiments were run on the **CentraleSupélec HPC cluster** (SLURM, NVIDIA RTX 3090), with configs reproducible via the YAML files in `config/`.
+
+## Key Features
+- **Ensemble learning** Inference aggregates several independently trained models (`sub()`).
+- **Rich data pipeline** Heavy Albumentations-based transforms fight class imbalance and overfitting.
+- **Test-Time Augmentation (TTA)** Optional flips / rotations improve F1 on sparse objects (`use_tta=True`).
+- **Config-driven** Everything—dataset paths, hyper-params, scheduler, loss—is YAML-controlled (see `config/`).
+- **Weights & Biases** Automatic experiment tracking: training curves, confusion matrices, hardware metrics.
+- **SLURM-ready** `submit-slurm.py` submits a job in one line; logs, checkpoints and resuming are handled.
+- **Fully reproducible** Seeded dataloaders, deterministic torch backend.
+- **Torch Compile + AMP** `torch.compile` and `amp_autocast` accelerate training while keeping mixed-precision stability.  
 
 ## Projet Choices
-
-To have more details on the project decisions go see : [the Wiki](https://gitlab-student.centralesupelec.fr/margaux.blondel/kaggle-segmenting-living-organisms/-/wikis/home).
+For more details on design choices and implementation decisions, see the [Wiki](https://gitlab-student.centralesupelec.fr/margaux.blondel/kaggle-segmenting-living-organisms/-/wikis/home).
 
 ## Usage
 
@@ -26,7 +50,7 @@ python -m pip install .
 python -m torchtmpl.main train_yaml.yaml train
 ```
 
-3. Continue to train a model already train : ([config file example](docs/config_train_continue_example.yml))
+3. Continue training an already trained model : ([config file example](docs/config_train_continue_example.yml))
 
 ```bash
 python -m torchtmpl.main train_continue_yaml.yaml train
@@ -101,3 +125,14 @@ python3 submit-slurm.py train_yaml.yaml
 
 - [Regression Problem Example](https://frezza.pages.centralesupelec.fr/teachml2/Supports/NeuralNetworks/02-ffn.html#/example-on-a-regression-problem-1)
 - [Evaluated criterion](https://frezza.pages.centralesupelec.fr/teachml2/Supports/NeuralNetworks/00-intro.html#/evaluation-33/0)
+
+
+## Infrastructure
+
+Training and hyperparameter sweeps were executed on the **Data Centre d’Enseignement (DCE)** GPU cluster at CentraleSupélec.
+
+> *J. Fix, S. Vialle, R. Hellequin, C. Mercier, P. Mercier, J.-B. Tavernier (2022).  
+> Feedback from a data center for education at CentraleSupélec engineering school.  
+> EduPar-22: 12th NSF/TCPP Workshop on Parallel and Distributed Computing Education.*
+
+The DCE is funded by the Eurométropole de Metz, Région Grand Est, CentraleSupélec & its foundation, and the Conseil Départemental de Moselle.

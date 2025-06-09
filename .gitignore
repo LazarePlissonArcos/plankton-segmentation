@@ -2,9 +2,8 @@
 __pycache__/
 *.py[cod]
 
-# generated images
+# generated csv
 *.csv
-*.png
 
 # jobs on slurm
 job.sbatch
@@ -12,7 +11,7 @@ configs/
 logslurms
 
 # configs files
-*yaml
+# *yaml
 
 # Distribution / packaging
 .Python
